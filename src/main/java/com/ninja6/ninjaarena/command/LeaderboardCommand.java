@@ -2,16 +2,13 @@ package com.ninja6.ninjaarena.command;
 
 import static com.ninja6.ninjaarena.message.Messages.msg;
 
-import com.ninja6.ninjaarena.message.Messages;
 import com.ninja6.ninjaarena.stats.Leaderboards;
 import com.ninja6.ninjaarena.stats.Stat;
-import com.ninja6.ninjaarena.stats.StatsScope;
 import com.ninja6.ninjaarena.stats.StatsStore;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.CompletableFuture;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
-import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.IllegalPluginAccessException;
@@ -26,13 +23,22 @@ public final class LeaderboardCommand {
 
     private final JavaPlugin plugin;
     private final Supplier<StatsStore> stats;
+    private Predicate<Player> screen = player -> false;
 
     public LeaderboardCommand(JavaPlugin plugin, Supplier<StatsStore> stats) {
         this.plugin = plugin;
         this.stats = stats;
     }
 
+    /** Opens the screen for a player who names no stat; false when it may not open for them now. */
+    public void setScreen(Predicate<Player> screen) {
+        this.screen = screen;
+    }
+
     void execute(CommandSender sender, String label, String[] args) {
+        if (args.length == 0 && sender instanceof Player player && screen.test(player)) {
+            return;
+        }
         Stat stat = args.length >= 1 ? Leaderboards.stat(args[0]) : null;
         String period = args.length >= 2 ? args[1].toLowerCase(Locale.ROOT) : "all_time";
         if (args.length > 2 || stat == null || !PERIODS.contains(period)) {
@@ -45,12 +51,7 @@ public final class LeaderboardCommand {
             sender.sendMessage(msg("leaderboard.disabled"));
             return;
         }
-        CompletableFuture<List<Component>> result = period.equals("season")
-                ? store.currentSeason().thenCompose(season -> season
-                        .map(current -> read(store, stat, StatsScope.season(current.id()), current.name()))
-                        .orElseGet(() -> CompletableFuture.completedFuture(List.of(msg("leaderboard.no-season")))))
-                : read(store, stat, StatsScope.ALL_TIME, Messages.text("leaderboard.all-time"));
-        result.whenComplete((lines, error) -> {
+        Leaderboards.read(store, stat, period.equals("season")).whenComplete((lines, error) -> {
             try {
                 plugin.getServer().getScheduler().runTask(plugin, () -> {
                     if (sender instanceof Player player && !player.isConnected()) {
@@ -66,11 +67,6 @@ public final class LeaderboardCommand {
                 // The plugin was disabled while the read was in flight.
             }
         });
-    }
-
-    private static CompletableFuture<List<Component>> read(StatsStore store, Stat stat, StatsScope scope,
-            String period) {
-        return store.top(stat, scope, Leaderboards.LIMIT).thenApply(entries -> Leaderboards.lines(stat, period, entries));
     }
 
     static List<String> complete(String[] args) {

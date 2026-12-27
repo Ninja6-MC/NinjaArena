@@ -198,7 +198,7 @@ Existing `arena`, `portal` and `director` paths stay under the root.
 | `help` | Any tier below | List permitted commands |
 | `intro` | `ninjaarena.play` | Show the introduction again in the lobby |
 | `leave` | `ninjaarena.play` or `ninjaarena.spectate` | Leave your room, match or spectating for the lobby; from the lobby, return home and restore your snapshot |
-| `leaderboard <stat> [all_time\|season]` | `ninjaarena.leaderboard` | Show the [top ten for a stat](docs/leaderboards.md) |
+| `leaderboard [<stat> [all_time\|season]]` | `ninjaarena.leaderboard` | Open the [leaderboard screen](docs/leaderboards.md), or show the top ten for a stat in chat |
 | `spectate <arena>` | `ninjaarena.spectate` | Watch a live match from the lobby, while in no room |
 | `accept <host>` | `ninjaarena.play` | Join a host's room; the same as `room accept` |
 | `room` | `ninjaarena.play` | Show your room, with remove and co-host buttons for its host and remove buttons for its co-hosts; outside a room, list the open rooms and an event's featured map |

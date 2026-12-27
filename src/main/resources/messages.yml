@@ -295,6 +295,20 @@ leaderboard:
   line: "<rank>. <player> - <value>"
   line-seconds: "<rank>. <player> - <value> s"
   unknown-player: "Unknown player"
+  # The screen opened by /ninjaarena leaderboard with no stat. Plain text.
+  screen:
+    title: "Arena leaderboards"
+    all-time: "Show all-time"
+    season: "Show current season"
+    close: "Close"
+    stat:
+      wins: "Wins"
+      rounds-won: "Rounds won"
+      player-kills: "Player kills"
+      enemy-kills: "Enemy kills"
+      deaths: "Deaths"
+      best-overrun-seconds: "Best overrun"
+      matches-played: "Matches played"
 
 # Scheduled arena events. upcoming and start are broadcast and also sent to the Discord
 # webhook as plain text; they get <id>, <arena> and <minutes>. They replace

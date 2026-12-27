@@ -542,7 +542,8 @@ rooms:
   default-map: generated
   # Room screens opened by /narena room. Independent of resource-pack.texture-menu.
   # dialog: native Java dialogs / Bedrock forms; chest: inventory menus for every screen.
-  # A dialog that cannot be sent falls back to a chest menu. Restart to apply.
+  # A dialog that cannot be sent falls back to a chest menu. Also used by the
+  # /narena leaderboard screen. Restart to apply.
   menu: dialog
   # How long a host who disconnects while their room is in the lobby stays its host. The
   # room keeps its arena slot meanwhile, so keep it short; its members are told, and

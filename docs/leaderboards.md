@@ -1,7 +1,14 @@
 # Leaderboards and placeholders
 
-Run `/ninjaarena leaderboard <stat> [all_time|season]` or use the `/narena` alias.
-Omitting the period shows the all-time board. Use `season` for the current season.
+Run `/narena leaderboard` as a player to open a screen with the top ten all-time wins.
+Its buttons switch the stat and between all time and the current season. The screen uses
+native dialogs on Java and Geyser forms on Bedrock, or chest menus with
+`rooms.menu: chest` or when a dialog cannot be sent. Its buttons work for 30 minutes;
+run the command again after that. The screen does not open during a match or while
+spectating: the command then shows its usage, and the chat boards below still work.
+
+For a board in chat, run `/ninjaarena leaderboard <stat> [all_time|season]` or use the
+`/narena` alias. Omitting the period shows the all-time board. Use `season` for the current season.
 For example, `/narena leaderboard player_kills season` shows the current season's
 top ten for player kills. The command works from chat and the console.
 
