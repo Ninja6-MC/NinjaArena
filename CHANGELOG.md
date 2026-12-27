@@ -13,6 +13,10 @@ Nothing has been released yet. The plugin targets Paper 26.3, needs the server t
 Java 25, and does not run on Folia.
 
 ### Added
+- `/narena leaderboard` without a stat opens a screen with the top ten, with buttons for
+  each stat and for all time or the current season. It follows `rooms.menu`, so it is a
+  native dialog, a Bedrock form or a chest menu. With a stat, and from the console, the
+  command still answers in chat (#168).
 - `rooms.default-map` chooses the map for new rooms, defaulting to `generated` (#252).
   `arena` keeps the ready hand-built arena preference, falling back to generated maps.
   A ready featured event map still takes priority, hosts can still change maps, and

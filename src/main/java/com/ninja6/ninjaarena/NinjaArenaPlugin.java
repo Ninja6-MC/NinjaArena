@@ -216,6 +216,7 @@ public final class NinjaArenaPlugin extends JavaPlugin {
     private volatile WaitingRoomSettings roomDefaults = WaitingRoomSettings.DEFAULTS;
     private RoomService rooms;
     private com.ninja6.ninjaarena.room.RoomMenus roomMenus;
+    private com.ninja6.ninjaarena.stats.LeaderboardMenus leaderboardMenus;
     private MapPreviews mapPreviews;
     private LobbyReturns lobbyReturns;
     private StatsStore stats;
@@ -690,6 +691,7 @@ public final class NinjaArenaPlugin extends JavaPlugin {
         ArenaCommand arenaCommand = new ArenaCommand(arenas, arenaWorld::world, arenaWorld::acquire,
                 task -> getServer().getScheduler().runTask(this, task));
         arenaCommand.setPortals(portals);
+        LeaderboardCommand leaderboard = new LeaderboardCommand(this, this::stats);
         NinjaArenaCommand command = new NinjaArenaCommand(arenaCommand, portalCommand,
                 new DirectorCommand(inMatch::matches, inMatch::matchOf, enemyDirectors::director),
                 // A map preview leads back to the room; spectating, a room or a match to the
@@ -697,7 +699,7 @@ public final class NinjaArenaPlugin extends JavaPlugin {
                 player -> previewing.leave(player) || watching.leave(player) || roomList.leaveRoom(player)
                         || matches.leave(player, MatchService.Exit.COMMAND)
                         || inLobby.leave(player, LobbyMembers.Exit.COMMAND),
-                roomList, reloader::execute, watching::fromLobby, new LeaderboardCommand(this, this::stats),
+                roomList, reloader::execute, watching::fromLobby, leaderboard,
                 new EventCommand(arenaEvents));
         command.setPackStatus(this::packStatus);
         command.setTextures(textureCommands);
@@ -709,14 +711,18 @@ public final class NinjaArenaPlugin extends JavaPlugin {
                 new com.ninja6.ninjaarena.texture.TextureMenu.BukkitScreens(), roomMain);
         String roomMode = com.ninja6.ninjaarena.room.RoomMenuMode.parse(getConfig().get("rooms.menu"),
                 message -> getLogger().warning(message)).label();
-        roomMenus = new com.ninja6.ninjaarena.room.RoomMenus(roomList, () -> roomMode,
-                new com.ninja6.ninjaarena.room.RoomDialog(roomMain, getServer()::getPlayer), roomChest,
+        var roomDialog = new com.ninja6.ninjaarena.room.RoomDialog(roomMain, getServer()::getPlayer);
+        roomMenus = new com.ninja6.ninjaarena.room.RoomMenus(roomList, () -> roomMode, roomDialog, roomChest,
                 watching::fromLobby,
                 message -> getLogger().warning(message));
         getServer().getPluginManager().registerEvents(
                 new com.ninja6.ninjaarena.room.RoomMenuListener(roomChest, roomMenus), this);
         rooms.setRequestScreen(roomMenus::requests);
         command.setRoomScreen(roomMenus::open);
+        leaderboardMenus = new com.ninja6.ninjaarena.stats.LeaderboardMenus(this::stats, textureMenuLock, () -> roomMode,
+                roomDialog, roomChest, roomMain, getLogger()::warning);
+        getServer().getPluginManager().registerEvents(leaderboardMenus, this);
+        leaderboard.setScreen(leaderboardMenus::open);
         startRoomBoards(roomList);
         startRoomPads(roomList);
         command.setAdminMaps(new AdminMaps(generatedMaps, roomList::hasSpareCell,
@@ -1329,6 +1335,10 @@ public final class NinjaArenaPlugin extends JavaPlugin {
         if (spectators != null) {
             spectators.close();
             spectators = null;
+        }
+        if (leaderboardMenus != null) {
+            leaderboardMenus.closeAll(getServer()::getPlayer);
+            leaderboardMenus = null;
         }
         if (roomMenus != null) {
             roomMenus.closeAll(id -> getServer().getPlayer(id));
