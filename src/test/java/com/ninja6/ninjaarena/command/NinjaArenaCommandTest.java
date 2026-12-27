@@ -109,6 +109,11 @@ class NinjaArenaCommandTest {
         Player denied = playerWithPermissions(NinjaArenaCommand.PLAY);
 
         assertEquals(List.of("help", "leaderboard"), withLeaderboard.onTabComplete(viewer, null, "narena", new String[0]));
+        messages.clear();
+        withLeaderboard.onCommand(viewer, null, "narena", new String[] {"help"});
+        assertTrue(messages.stream().anyMatch(line -> line.contains("/narena leaderboard [<stat> [all_time|season]]")),
+                messages.toString());
+        messages.clear();
         assertEquals(List.of("player_kills"), withLeaderboard.onTabComplete(viewer, null, "narena",
                 new String[] {"leaderboard", "P"}));
         assertEquals(List.of("season"), withLeaderboard.onTabComplete(viewer, null, "narena",

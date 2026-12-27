@@ -96,18 +96,22 @@ public final class LeaderboardMenus implements Listener {
             active.remove(id);
             player.sendMessage(msg("leaderboard.unavailable"));
         } else {
-            show(player, request, screen(stat, season, lines));
+            show(player, request, stat, season, lines);
         }
     }
 
-    private RoomScreen screen(Stat stat, boolean season, List<Component> lines) {
+    /** The chest shows the lines only as item lore, so there the shown board gets an item of its own. */
+    private RoomScreen screen(Stat stat, boolean season, List<Component> lines, boolean asChest) {
         List<RoomScreen.Option> options = new ArrayList<>();
+        if (asChest) {
+            options.add(new RoomScreen.Option(name(stat), Material.WRITTEN_BOOK,
+                    (player, values) -> read(player, stat, season)));
+        }
         options.add(new RoomScreen.Option(text(season ? "leaderboard.screen.all-time" : "leaderboard.screen.season"),
                 Material.CLOCK, (player, values) -> read(player, stat, !season)));
         for (Stat other : Stat.values()) {
             if (other != stat) {
-                options.add(new RoomScreen.Option(text("leaderboard.screen.stat."
-                        + other.column().replace('_', '-')), Material.PAPER,
+                options.add(new RoomScreen.Option(name(other), Material.PAPER,
                         (player, values) -> read(player, other, season)));
             }
         }
@@ -116,10 +120,14 @@ public final class LeaderboardMenus implements Listener {
                 List.copyOf(options), null, text("leaderboard.screen.close"));
     }
 
-    private void show(Player player, Active request, RoomScreen screen) {
+    private static String name(Stat stat) {
+        return text("leaderboard.screen.stat." + stat.column().replace('_', '-'));
+    }
+
+    private void show(Player player, Active request, Stat stat, boolean season, List<Component> lines) {
         request.surface = mode.get().equalsIgnoreCase("chest") ? chest : dialog;
         try {
-            render(player, request, screen);
+            render(player, request, screen(stat, season, lines, request.surface == chest));
         } catch (RuntimeException | LinkageError failure) {
             if (request.surface == chest) {
                 active.remove(player.getUniqueId(), request);
@@ -132,7 +140,7 @@ public final class LeaderboardMenus implements Listener {
             }
             request.surface = chest;
             try {
-                render(player, request, screen);
+                render(player, request, screen(stat, season, lines, true));
             } catch (RuntimeException | LinkageError fallbackFailure) {
                 active.remove(player.getUniqueId(), request);
                 throw fallbackFailure;

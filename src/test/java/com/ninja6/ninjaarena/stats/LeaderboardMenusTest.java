@@ -246,13 +246,21 @@ class LeaderboardMenusTest {
     void chestModeAndAFailedDialogUseTheChestAndWarnOnce() throws Exception {
         dialog.fail = true;
         openScreen();
+        assertEquals("Wins", chest.shown.getLast().screen().options().getFirst().label());
         press(chest.shown.getLast(), "Deaths");
         completed().run();
         assertEquals(2, chest.shown.size());
+        assertEquals("Deaths", chest.shown.getLast().screen().options().getFirst().label());
         assertEquals(1, warnings.size());
         mode = "chest";
         openScreen();
         assertEquals(3, chest.shown.size());
+        assertEquals(List.of("Wins", "Show current season", "Rounds won", "Player kills", "Enemy kills",
+                "Deaths", "Best overrun", "Matches played"), chest.shown.getLast().screen().options().stream()
+                .map(RoomScreen.Option::label).toList());
+        press(chest.shown.getLast(), "Wins");
+        completed().run();
+        assertEquals("Top 10 - wins (all-time)", chest.shown.getLast().screen().lines().getFirst());
         assertEquals(1, warnings.size());
     }
 

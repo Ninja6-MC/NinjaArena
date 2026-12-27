@@ -59,7 +59,7 @@ public final class NinjaArenaCommand implements TabExecutor {
     private static final List<Route> ROUTES = List.of(
             new Route(LEAVE, PLAY, LEAVE),
             new Route("spectate", PortalEntry.SPECTATE, "spectate <arena>"),
-            new Route(LeaderboardCommand.NAME, LeaderboardCommand.PERMISSION, LeaderboardCommand.USAGE),
+            new Route(LeaderboardCommand.NAME, LeaderboardCommand.PERMISSION, LeaderboardCommand.HELP),
             new Route(TEXTURES, PLAY, TEXTURES),
             new Route("intro", PLAY, "intro"),
             new Route("accept", PLAY, "accept <host>"),

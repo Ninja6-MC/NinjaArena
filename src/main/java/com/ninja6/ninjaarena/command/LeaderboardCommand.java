@@ -18,7 +18,10 @@ public final class LeaderboardCommand {
 
     static final String NAME = "leaderboard";
     static final String PERMISSION = "ninjaarena.leaderboard";
+    /** The chat form, for a request that could not be read. */
     static final String USAGE = NAME + " <stat> [all_time|season]";
+    /** The help line; without a stat a player gets the screen. */
+    static final String HELP = NAME + " [<stat> [all_time|season]]";
     private static final List<String> PERIODS = List.of("all_time", "season");
 
     private final JavaPlugin plugin;
